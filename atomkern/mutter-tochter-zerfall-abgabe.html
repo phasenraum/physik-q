@@ -56,6 +56,8 @@
 §5.20 PDF-Seiten und Seitenumbrüche  pdfLayout, zeichnePdfSeiten
 §5.21 Zeilenumbruch für Antworten  pdfZeilen, schriftzeichen
 §5.22 PDF-Datei und eingebettete Antworten  bauePdf
+§5.23 Zeichenfeld für eA b
+§5.24 Bilder hinzufügen
 §5.14 START
 §9 Bilddaten
 -->
@@ -198,6 +200,10 @@ body.project{font-size:1.18rem}body.project .mast,body.project .pathbox,body.pro
 #abi-uebersicht dl{margin:.75rem 0}
 #abi-uebersicht dt{font-weight:600}
 #teil-g [tabindex="-1"]:focus{outline:none}
+.abi-vorschau{display:block;max-width:100%;max-height:320px;background:#fff;border:1px solid var(--line);margin:.5rem 0}.abi-eingabe{margin:1rem 0}.abi-eingabe button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.abi-eingabe canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#teil-g .abi-finger{display:flex;align-items:center;gap:.5rem;min-height:44px}#teil-g .abi-finger input{display:inline-block;width:22px;height:22px;margin:0}
+.abi-bilder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.8rem}.abi-bilder figure{margin:0}.abi-bilder img{display:block;max-width:100%;max-height:260px;margin-bottom:.4rem;border:1px solid var(--line)}
 
 </style>
 <!-- §1.1 Favicon -->
@@ -463,7 +469,7 @@ body.project{font-size:1.18rem}body.project .mast,body.project .pathbox,body.pro
     <div class="card">
       <h3>Abgabe vorbereiten</h3>
       <label class="abi-auswahl">Niveau <select id="abi-niveau"><option value="gA">gA · 3 Aufgaben · 16 BE</option><option value="eA">eA · 4 Aufgaben · 20 BE</option></select></label>
-      <p>Die PDF enthält Ihre Antworten und die Zeit je Aufgabe. Sie sehen die Gesamtzeit und die Zeit, in der die Aufgabe sichtbar war. Die PDF nennt die geöffneten Tipps. Sie zeigt auch, ob Sie etwas in ein Textfeld eingefügt haben.</p>
+      <p>Die PDF enthält Ihre Antworten und die Zeit je Aufgabe. Sie sehen die Gesamtzeit und die Zeit, in der die Aufgabe sichtbar war. Die PDF nennt die geöffneten Tipps. Sie zeigt auch, ob Sie etwas in ein Textfeld eingefügt haben. In diesem Testlauf enthalten die Daten der PDF auch die Art der Texteingabe, zum Beispiel Tippen oder Einfügen, aber keine einzelnen Tasten. Handschrift und Bilder aus Aufgabe eA b stehen ebenfalls in der PDF.</p>
       <p>Sie erhalten eine zufällige Abgabenummer. Die PDF enthält diese Nummer sowie Datum und Uhrzeit der Erstellung. Sie brauchen weder Namen noch Code. Die Daten bleiben auf diesem Gerät, bis Sie die PDF selbst abgeben.</p>
       <button class="primary" type="button" id="abi-beginnen">Abi-Training starten</button>
     </div>
@@ -540,7 +546,24 @@ body.project{font-size:1.18rem}body.project .mast,body.project .pathbox,body.pro
       <label for="mtg-b-zeit"><span>Zeit des Maximums</span> <small>(h)</small><input type="text" inputmode="decimal" autocomplete="off" id="mtg-b-zeit" data-einheit="h"></label>
       <label for="mtg-b-peak"><span>Maximale Tochteraktivität</span> <small>(Bq)</small><input type="text" inputmode="decimal" autocomplete="off" id="mtg-b-peak" data-einheit="Bq"></label>
     </div>
-    <label class="abi-text" for="abi-ea-b-text">Rechenweg und Begründung<textarea id="abi-ea-b-text" rows="5"></textarea></label>
+    <div class="abi-eingabe">
+      <p><b>Rechenweg und Begründung.</b> Sie können tippen, schreiben oder Bilder hinzufügen. Alles, was Sie eingeben, kommt in die PDF.</p>
+      <div class="controls" role="group" aria-label="Eingabe wählen"><button type="button" data-art="text">Tippen</button><button type="button" data-art="stift">Schreiben</button><button type="button" data-art="bild">Bild hinzufügen</button></div>
+      <div data-feld="text"><label class="abi-text" for="abi-ea-b-text">Text<textarea id="abi-ea-b-text" rows="5"></textarea></label></div>
+      <div data-feld="stift" hidden>
+        <div class="controls"><button type="button" data-z="radierer" aria-pressed="false">Radierer</button><button type="button" data-z="zurueck">Rückgängig</button><button type="button" data-z="platz">Mehr Platz</button><button type="button" data-z="leeren">Alles löschen</button></div>
+        <div class="resetconfirm" data-z="leer-frage" hidden><p>Die ganze Zeichnung löschen?</p><div class="controls"><button type="button" data-z="leer-nein">Behalten</button><button type="button" data-z="leer-ja">Jetzt löschen</button></div></div>
+        <label class="abi-finger"><input type="checkbox" data-z="finger"> Mit dem Finger schreiben</label>
+        <canvas data-z="feld" role="img" aria-label="Zeichenfeld für Handschrift"></canvas>
+        <p class="small">Mit dem Stift können Sie direkt schreiben. Zum Scrollen nehmen Sie den Finger.</p>
+      </div>
+      <div data-feld="bild" hidden>
+        <p>Höchstens drei Bilder, zum Beispiel ein Foto vom Heft oder eine Seite aus GoodNotes. Achten Sie darauf, dass kein Name zu sehen ist.</p>
+        <div class="controls"><button type="button" data-z="waehlen">Bild auswählen</button><button type="button" data-z="ablage">Aus Zwischenablage einfügen</button></div>
+        <input type="file" data-z="datei" accept="image/*" multiple hidden>
+        <p role="status" data-z="meldung"></p><div data-z="bilder" class="abi-bilder"></div>
+      </div>
+    </div>
     <details><summary>Tipp 1</summary><p>Welche Aktivität gibt an, wie viele T-Kerne im Mittel pro Sekunde entstehen? Welche gibt ihren Verlust an?</p></details>
     <details><summary>Tipp 2</summary><p>Vergleichen Sie die beiden Raten vor, bei und nach dem Schnittpunkt. Für die Tochter gilt A<sub>T</sub> = λ<sub>T</sub> N<sub>T</sub>.</p></details>
   </div>
@@ -1285,7 +1308,7 @@ function neueAbgabe(){
   return {niveau:'gA',nummer:null,aktiv:null,antworten:{},pausenMs:0,projektionSeit:null,sichtOffen:null};
 }
 function neueAntwort(){
-  return {werte:{},text:'',erstmals:null,bestaetigt:null,sichtMs:0,unvollstaendig:false,eingefuegt:false,tipps:[]};
+  return {werte:{},text:'',erstmals:null,bestaetigt:null,sichtMs:0,unvollstaendig:false,eingefuegt:false,tipps:[],eingabeArten:[],zeichnung:{hoehe:650,striche:[]},bilder:[]};
 }
 function aufgabenweg(niveau){
   return niveau==='eA'?['abi-a','abi-ea-b','abi-ea-c','abi-ea-d']:['abi-a','abi-ga-b','abi-ga-c'];
@@ -1308,7 +1331,7 @@ function ladeAbgabe(daten){
     const alt=daten.antworten?.[id];
     if(!alt)continue;
     const r=neueAntwort();
-    for(const feld of $(id).querySelectorAll('input')){
+    for(const feld of $(id).querySelectorAll('input[data-einheit]')){
       if(typeof alt.werte?.[feld.id]==='string')r.werte[feld.id]=alt.werte[feld.id];
     }
     r.text=typeof alt.text==='string'?alt.text:'';
@@ -1317,6 +1340,9 @@ function ladeAbgabe(daten){
     r.sichtMs=Number.isFinite(alt.sichtMs)?Math.max(0,alt.sichtMs):0;
     r.unvollstaendig=alt.unvollstaendig===true||daten.sichtOffen===id;
     r.eingefuegt=alt.eingefuegt===true;
+    r.zeichnung=pruefeZeichnung(alt.zeichnung);
+    r.bilder=(Array.isArray(alt.bilder)?alt.bilder:[]).filter(b=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b?.daten)).slice(0,3).map(b=>({daten:b.daten,herkunft:b.herkunft==='zwischenablage'?'zwischenablage':'datei'}));
+    r.eingabeArten=(Array.isArray(alt.eingabeArten)?alt.eingabeArten:[]).filter(t=>typeof t==='string').slice(0,30);
     r.tipps=[1,2].filter(n=>alt.tipps?.includes(n));
     a.antworten[id]=r;
   }
@@ -1346,7 +1372,7 @@ function aufgabenText(karte){
   return [...karte.children].filter(el=>el.tagName==='P').map(textMitIndizes).join('\n\n');
 }
 function antwortfelder(karte){
-  return [...karte.querySelectorAll('input')].map(el=>({
+  return [...karte.querySelectorAll('input[data-einheit]')].map(el=>({
     id:el.id,label:textMitIndizes(el.labels[0].querySelector('span')),einheit:el.dataset.einheit
   }));
 }
@@ -1386,15 +1412,19 @@ for(const karte of abiKarten){
   karte.addEventListener('input',event=>{
     if(presenting||state.abi.aktiv!==karte.id)return;
     const feld=event.target,r=state.abi.antworten[karte.id];
-    if(feld.matches('input'))r.werte[feld.id]=feld.value;
+    if(feld.matches('input[data-einheit]'))r.werte[feld.id]=feld.value;
     else if(feld.matches('textarea'))r.text=feld.value;
     else return;
+    const art=event.inputType||'unbekannt';
+    if(feld.matches('textarea')&&!r.eingabeArten.includes(art)&&r.eingabeArten.length<30)r.eingabeArten.push(art);
     $('abi-leer').hidden=true;
     verwerfePdf();
   });
   karte.addEventListener('paste',event=>{
-    if(presenting||state.abi.aktiv!==karte.id||!event.target.matches('input,textarea'))return;
+    if(presenting||state.abi.aktiv!==karte.id||!event.target.matches('input[data-einheit],textarea'))return;
     state.abi.antworten[karte.id].eingefuegt=true;
+    const arten=state.abi.antworten[karte.id].eingabeArten;
+    if(!arten.includes('paste-Ereignis'))arten.push('paste-Ereignis');
     verwerfePdf();save();
   });
   [...karte.querySelectorAll('details')].forEach((detail,i)=>detail.addEventListener('toggle',()=>{
@@ -1430,9 +1460,10 @@ function zeichneAbgabe(){
   for(const karte of abiKarten){
     karte.hidden=karte.id!==a.aktiv;
     const r=a.antworten[karte.id];
-    for(const el of karte.querySelectorAll('input'))el.value=r?.werte[el.id]??'';
+    for(const el of karte.querySelectorAll('input[data-einheit]'))el.value=r?.werte[el.id]??'';
     karte.querySelector('textarea').value=r?.text??'';
   }
+  zeichneEingabe();
   if(a.aktiv){
     const weg=aufgabenweg(a.niveau);
     $('abi-fortschritt').textContent=a.niveau+' · Aufgabe '+(weg.indexOf(a.aktiv)+1)+' von '+weg.length;
@@ -1441,6 +1472,7 @@ function zeichneAbgabe(){
 function oeffneAufgabe(id){
   schliesseSicht();
   const a=state.abi;
+  zeichenZurueck=[];zeichenStrich=null;zeichenRadieren=false;
   a.aktiv=id;
   if(id)a.antworten[id]??=neueAntwort();
   zeichneAbgabe();save();
@@ -1463,13 +1495,13 @@ $('abi-beginnen').addEventListener('click',()=>{
   oeffneAufgabe('abi-a');
 });
 $('abi-bestaetigen').addEventListener('click',()=>{
-  const leer=[...$(state.abi.aktiv).querySelectorAll('input,textarea')].some(el=>!el.value.trim());
+  const leer=[...$(state.abi.aktiv).querySelectorAll('input[data-einheit],textarea')].some(el=>el.matches('textarea')?!hatFreieAntwort(state.abi.aktiv,el.value):!el.value.trim());
   if(!leer){bestaetigeAntwort();return;}
   $('abi-leer').hidden=false;$('abi-ergaenzen').focus();
 });
 $('abi-ergaenzen').addEventListener('click',()=>{
   $('abi-leer').hidden=true;
-  [...$(state.abi.aktiv).querySelectorAll('input,textarea')].find(el=>!el.value.trim())?.focus();
+  [...$(state.abi.aktiv).querySelectorAll('input[data-einheit],textarea')].find(el=>!el.value.trim())?.focus();
 });
 $('abi-trotzdem').addEventListener('click',bestaetigeAntwort);
 $('abi-wechsel').addEventListener('click',()=>{$('abi-wechsel-frage').hidden=false;$('abi-bleiben').focus();});
@@ -1483,7 +1515,7 @@ $('abi-wechseln').addEventListener('click',()=>{
 // §5.18 Übersicht und Beameransicht
 function abgabeDaten(){
   const a=state.abi;
-  return {schema:'phasenraum.abgabe',version:1,tool:'Mutter-Tochter-Zerfall im Isotopengenerator',
+  return {schema:'phasenraum.abgabe',version:2,tool:'Mutter-Tochter-Zerfall im Isotopengenerator',
     toolStand:'03.12.2026',niveau:a.niveau,abgabenummer:a.nummer,erzeugtAm:new Date().toISOString(),
     aufgaben:aufgabenweg(a.niveau).map(id=>{
       const karte=$(id),r=a.antworten[id];
@@ -1492,7 +1524,8 @@ function abgabeDaten(){
         gesamtSekunden:Math.max(0,Math.round((r.bestaetigt-r.erstmals)/1000)),
         sichtSekunden:Math.round(r.sichtMs/1000),
         messstatus:r.unvollstaendig?'Messung unvollständig':'vollständig',
-        eingefuegt:r.eingefuegt,tippsGeoeffnet:[...r.tipps]};
+        eingefuegt:r.eingefuegt,eingabeArten:[...r.eingabeArten],tippsGeoeffnet:[...r.tipps],
+        zeichnung:{breite:1000,hoehe:r.zeichnung.hoehe,striche:r.zeichnung.striche},bilder:r.bilder.map(b=>({...b}))};
     })};
 }
 function element(tag,text){
@@ -1511,7 +1544,11 @@ function zeichneUebersicht(){
       dd.className='abi-antwort';dl.append(element('dt',name),dd);
     };
     for(const feld of a.felder)zeile(feldbezeichnung(feld),feld.wert);
-    zeile('Rechenweg und Begründung',a.text);
+    zeile('Rechenweg und Begründung',a.text||(a.zeichnung.striche.length||a.bilder.length?'Siehe Handschrift oder Bild':''));
+    eingabeGrafiken(a).then(liste2=>{for(const g of liste2.reverse()){
+      const b=g.bild instanceof HTMLImageElement?g.bild:Object.assign(new Image(),{src:g.bild.toDataURL()});
+      b.alt=g.titel;b.className='abi-vorschau';dl.after(b);
+    }}).catch(()=>{});
     const btn=button('Antwort ändern',()=>oeffneAufgabe(a.id),karte);
     btn.setAttribute('aria-label',a.titel+' – Antwort ändern');liste.append(karte);
   }
@@ -1521,7 +1558,7 @@ function zeichneProjektion(){
   function zeige(original){
     const kopie=original.cloneNode(true);
     kopie.hidden=false;kopie.removeAttribute('id');
-    kopie.querySelectorAll('.abi-text,input,textarea').forEach(el=>el.remove());
+    kopie.querySelectorAll('.abi-eingabe,.abi-text,input,textarea').forEach(el=>el.remove());
     kopie.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
     kopie.querySelectorAll('[for]').forEach(el=>el.removeAttribute('for'));
     kopie.querySelectorAll('details').forEach(el=>el.open=false);
@@ -1584,7 +1621,7 @@ const papier={breite:595.276,hoehe:841.890,rand:46,faktor:2.25};
 function pdfSchrift(groesse,fett){
   return (fett?'bold ':'')+groesse+'px Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
 }
-function pdfLayout(daten,ctx){
+function pdfLayout(daten,ctx,grafiken){
   const seiten=[[]],breite=papier.breite-2*papier.rand,unten=papier.hoehe-63;
   let y=53;
   function platz(hoehe){
@@ -1617,7 +1654,15 @@ function pdfLayout(daten,ctx){
       absatz(feld.wert===''?'Keine Angabe':feld.wert,12,6);
     }
     absatz('Rechenweg und Begründung',10.5,2,true,18);
-    absatz(a.text===''?'Keine Angabe':a.text,12,8);
+    const eigene=grafiken.get(a.id);
+    if(a.text!==''||!eigene.length)absatz(a.text===''?'Keine Angabe':a.text,12,8);
+    for(const g of eigene){
+      const f=Math.min(breite/g.breite,(unten-53-24)/g.hoehe),gb=g.breite*f,gh=g.hoehe*f;
+      platz(gh+24);
+      absatz(g.titel,10.5,3,true);
+      seiten[seiten.length-1].push({bild:g.bild,x:papier.rand,y,breite:gb,hoehe:gh});
+      y+=gh+10;
+    }
     const tipps=a.tippsGeoeffnet.length?a.tippsGeoeffnet.join(', '):'keine';
     platz(32);
     absatz('Gesamtzeit '+a.gesamtSekunden+' s   ·   Sichtzeit '+a.sichtSekunden+' s   ·   '+
@@ -1634,11 +1679,14 @@ async function zeichnePdfSeiten(daten){
   if(!ctx)throw new Error('Zeichenfläche fehlt.');
   try{
     ctx.scale(canvas.width/papier.breite,canvas.height/papier.hoehe);
-    const seiten=pdfLayout(daten,ctx);
+    const grafiken=new Map();
+    for(const a of daten.aufgaben)grafiken.set(a.id,await eingabeGrafiken(a));
+    const seiten=pdfLayout(daten,ctx,grafiken);
     for(const [i,seite] of seiten.entries()){
       ctx.fillStyle='#fff';ctx.fillRect(0,0,papier.breite,papier.hoehe);
       ctx.fillStyle='#000';ctx.textAlign='left';ctx.textBaseline='alphabetic';
       for(const zeile of seite){
+        if(zeile.bild){ctx.drawImage(zeile.bild,zeile.x,zeile.y,zeile.breite,zeile.hoehe);continue;}
         ctx.font=pdfSchrift(zeile.groesse,zeile.fett);
         ctx.fillText(zeile.text,papier.rand,zeile.y);
       }
@@ -1728,6 +1776,197 @@ function bauePdf(bilder,daten){
   schreibe('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
   return new Blob(teile,{type:'application/pdf'});
 }
+// §5.23 Zeichenfeld für eA b
+const zeichenKarte=$('abi-ea-b'), zeichenBox=zeichenKarte.querySelector('.abi-eingabe');
+const zf=name=>zeichenBox.querySelector('[data-z="'+name+'"]');
+const zeichenMax=1300, zeichenSchritt=650;
+let zeichenArt='text', zeichenRadieren=false, zeichenStrich=null, zeichenZurueck=[];
+function zeichenAntwort(){return presenting?null:state.abi.antworten['abi-ea-b'];}
+function pruefeZeichnung(z){
+  const leer={hoehe:650,striche:[]};
+  if(!z||typeof z!=='object'||!Array.isArray(z.striche))return leer;
+  return {hoehe:z.hoehe===1300?1300:650,
+    striche:z.striche.filter(s=>Array.isArray(s)&&s.length>=2&&s.length%2===0&&s.every(Number.isFinite))};
+}
+function zeichneStriche(ctx,striche,faktor){
+  ctx.strokeStyle=ctx.fillStyle='#111827';ctx.lineWidth=3*faktor;ctx.lineCap=ctx.lineJoin='round';
+  for(const s of striche){
+    ctx.beginPath();
+    if(s.length===2){ctx.arc(s[0]*faktor,s[1]*faktor,2*faktor,0,7);ctx.fill();continue;}
+    ctx.moveTo(s[0]*faktor,s[1]*faktor);
+    for(let i=2;i<s.length;i+=2)ctx.lineTo(s[i]*faktor,s[i+1]*faktor);
+    ctx.stroke();
+  }
+}
+function maleFeld(){
+  const r=zeichenAntwort();if(!r)return;
+  const c=zf('feld'),f=1.5;
+  if(c.width!==1000*f||c.height!==r.zeichnung.hoehe*f){c.width=1000*f;c.height=r.zeichnung.hoehe*f;}
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle='#d7e0ea';ctx.lineWidth=1;
+  for(let p=50;p<1000;p+=50){ctx.beginPath();ctx.moveTo(p*f,0);ctx.lineTo(p*f,c.height);ctx.stroke();}
+  for(let p=50;p<r.zeichnung.hoehe;p+=50){ctx.beginPath();ctx.moveTo(0,p*f);ctx.lineTo(c.width,p*f);ctx.stroke();}
+  zeichneStriche(ctx,r.zeichnung.striche,f);
+  if(zeichenStrich&&!zeichenRadieren)zeichneStriche(ctx,[zeichenStrich],f);
+}
+function zeichneEingabe(){
+  for(const b of zeichenBox.querySelectorAll('[data-art]'))b.setAttribute('aria-pressed',String(b.dataset.art===zeichenArt));
+  for(const p of zeichenBox.querySelectorAll('[data-feld]'))p.hidden=p.dataset.feld!==zeichenArt;
+  const r=zeichenAntwort();
+  if(!r){zf('bilder').replaceChildren();return;}
+  zf('zurueck').disabled=!zeichenZurueck.length;
+  zf('platz').hidden=r.zeichnung.hoehe===zeichenMax;
+  zf('leeren').disabled=!r.zeichnung.striche.length;
+  zf('radierer').setAttribute('aria-pressed',String(zeichenRadieren));
+  zf('leer-frage').hidden=true;
+  maleFeld();zeichneBilder();
+}
+function hatFreieAntwort(id,text){
+  const r=state.abi.antworten[id];
+  return !!text.trim()||!!(r.zeichnung?.striche.length||r.bilder?.length);
+}
+function geaendert(){$('abi-leer').hidden=true;verwerfePdf();save();zeichneEingabe();}
+function merkeStand(){
+  zeichenZurueck.push(zeichenAntwort().zeichnung.striche.slice());
+  if(zeichenZurueck.length>60)zeichenZurueck.shift();
+}
+function zeichenPunkt(e){
+  const k=zf('feld').getBoundingClientRect();
+  return [Math.round((e.clientX-k.left)*1000/k.width),Math.round((e.clientY-k.top)*1000/k.width)];
+}
+function darfZeichnen(e){return e.pointerType!=='touch'||zf('finger').checked;}
+function radiere([x,y]){
+  const z=zeichenAntwort().zeichnung;
+  z.striche=z.striche.filter(s=>{
+    for(let i=0;i<s.length;i+=2){
+      const j=Math.max(0,i-2),dx=s[i]-s[j],dy=s[i+1]-s[j+1],l=dx*dx+dy*dy;
+      const t=l?Math.max(0,Math.min(1,((x-s[j])*dx+(y-s[j+1])*dy)/l)):0;
+      if(Math.hypot(x-s[j]-t*dx,y-s[j+1]-t*dy)<16)return false;
+    }
+    return true;
+  });
+}
+zf('feld').addEventListener('pointerdown',e=>{
+  if(!darfZeichnen(e)||!e.isPrimary||zeichenStrich||e.button>0||!zeichenAntwort())return;
+  e.preventDefault();
+  try{zf('feld').setPointerCapture(e.pointerId);}catch{}
+  merkeStand();zeichenStrich=zeichenPunkt(e);zeichenStrich.zeiger=e.pointerId;
+  if(zeichenRadieren)radiere(zeichenPunkt(e));
+  maleFeld();
+});
+zf('feld').addEventListener('pointermove',e=>{
+  if(!zeichenStrich||zeichenStrich.zeiger!==e.pointerId)return;
+  e.preventDefault();
+  const teile=e.getCoalescedEvents?.();
+  for(const t of teile?.length?teile:[e]){
+    const p=zeichenPunkt(t),n=zeichenStrich.length;
+    if(zeichenRadieren)radiere(p);
+    else if(Math.hypot(p[0]-zeichenStrich[n-2],p[1]-zeichenStrich[n-1])>=2)zeichenStrich.push(...p);
+  }
+  maleFeld();
+});
+function strichEnde(e){
+  if(!zeichenStrich||zeichenStrich.zeiger!==e.pointerId)return;
+  const strich=[...zeichenStrich],r=zeichenAntwort();zeichenStrich=null;
+  if(!r)return;
+  if(!zeichenRadieren)r.zeichnung.striche=[...r.zeichnung.striche,strich];
+  geaendert();
+}
+for(const typ of ['pointerup','pointercancel'])zf('feld').addEventListener(typ,strichEnde);
+// Safari: Der Stift soll schreiben, der Finger darf weiter scrollen.
+for(const typ of ['touchstart','touchmove'])zf('feld').addEventListener(typ,e=>{
+  if(zf('finger').checked||[...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault();
+},{passive:false});
+for(const b of zeichenBox.querySelectorAll('[data-art]'))b.addEventListener('click',()=>{zeichenArt=b.dataset.art;zeichneEingabe();});
+zf('radierer').addEventListener('click',()=>{zeichenRadieren=!zeichenRadieren;zeichneEingabe();});
+zf('zurueck').addEventListener('click',()=>{
+  if(!zeichenZurueck.length)return;
+  zeichenAntwort().zeichnung.striche=zeichenZurueck.pop();geaendert();
+});
+zf('platz').addEventListener('click',()=>{zeichenAntwort().zeichnung.hoehe=zeichenMax;geaendert();});
+zf('leeren').addEventListener('click',()=>{zf('leer-frage').hidden=false;});
+zf('leer-nein').addEventListener('click',()=>{zf('leer-frage').hidden=true;});
+zf('leer-ja').addEventListener('click',()=>{merkeStand();zeichenAntwort().zeichnung.striche=[];geaendert();});
+// §5.24 Bilder hinzufügen
+const bildMuster=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/, bilderMax=3;
+function bildMeldung(text){zf('meldung').textContent=text;}
+function ladeBild(src){
+  return new Promise((ok,fehler)=>{
+    const b=new Image();b.onload=()=>ok(b);b.onerror=()=>fehler(new Error('Bild unlesbar'));b.src=src;
+  });
+}
+async function verkleinere(blob){
+  const url=URL.createObjectURL(blob);
+  try{
+    const b=await ladeBild(url);
+    for(const [seite,guete] of [[1400,.8],[1400,.6],[1000,.6],[800,.5]]){
+      const f=Math.min(1,seite/Math.max(b.naturalWidth,b.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(b.naturalWidth*f));c.height=Math.max(1,Math.round(b.naturalHeight*f));
+      const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(b,0,0,c.width,c.height);
+      const daten=c.toDataURL('image/jpeg',guete);
+      if(bildMuster.test(daten)&&daten.length<400000)return daten;
+    }
+    throw new Error('Bild zu groß');
+  }finally{URL.revokeObjectURL(url);}
+}
+async function nimmBilder(blobs,herkunft){
+  const r=zeichenAntwort();if(!r)return;
+  bildMeldung('Das Bild wird vorbereitet.');
+  let meldung='Das Bild ist hinzugefügt.';
+  for(const blob of blobs){
+    if(r.bilder.length>=bilderMax){meldung='Höchstens '+bilderMax+' Bilder sind möglich.';break;}
+    try{
+      const daten=await verkleinere(blob);
+      if(r.bilder.length<bilderMax)r.bilder.push({daten,herkunft});
+    }catch{meldung='Dieses Bild lässt sich nicht öffnen. Sichern Sie es als Foto oder PNG und versuchen Sie es erneut.';}
+  }
+  if(zeichenAntwort()!==r)return;
+  geaendert();bildMeldung(meldung);
+}
+function zeichneBilder(){
+  const ziel=zf('bilder'),r=zeichenAntwort();ziel.replaceChildren();
+  r.bilder.forEach((b,i)=>{
+    const f=document.createElement('figure'),bild=document.createElement('img');
+    bild.src=b.daten;bild.alt='Bild '+(i+1);f.append(bild);
+    button('Bild '+(i+1)+' entfernen',()=>{r.bilder.splice(i,1);geaendert();bildMeldung('Das Bild ist entfernt.');},f);
+    ziel.append(f);
+  });
+}
+zf('datei').addEventListener('change',e=>{
+  const dateien=[...e.target.files];e.target.value='';
+  if(dateien.length)nimmBilder(dateien,'datei');
+});
+zf('waehlen').addEventListener('click',()=>zf('datei').click());
+zf('ablage').addEventListener('click',async()=>{
+  try{
+    const blobs=[];
+    for(const teil of await navigator.clipboard.read()){
+      const typ=teil.types.find(t=>t.startsWith('image/'));
+      if(typ)blobs.push(await teil.getType(typ));
+    }
+    if(blobs.length)await nimmBilder(blobs,'zwischenablage');
+    else bildMeldung('In der Zwischenablage ist kein Bild. Sichern Sie die Seite als Bild und wählen Sie die Datei aus.');
+  }catch{bildMeldung('Das Einfügen ist nicht möglich. Wählen Sie das Bild als Datei aus.');}
+});
+async function eingabeGrafiken(aufgabe){
+  const grafiken=[];
+  if(aufgabe.zeichnung?.striche.length){
+    let unten=0;
+    for(const s of aufgabe.zeichnung.striche)for(let i=1;i<s.length;i+=2)unten=Math.max(unten,s[i]);
+    const c=document.createElement('canvas');
+    c.width=1500;c.height=Math.ceil(Math.max(100,Math.min(aufgabe.zeichnung.hoehe,unten+20))*1.5);
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    zeichneStriche(ctx,aufgabe.zeichnung.striche,1.5);
+    grafiken.push({titel:'Handschrift',bild:c,breite:c.width,hoehe:c.height});
+  }
+  for(const [i,b] of (aufgabe.bilder||[]).entries()){
+    const bild=await ladeBild(b.daten);
+    grafiken.push({titel:'Bild '+(i+1),bild,breite:bild.naturalWidth,hoehe:bild.naturalHeight});
+  }
+  return grafiken;
+}
 // §5.14 START
 for(const nav of [$('path'),$('projectnav')])for(const id of ids)button(sections[id],()=>openPage(id,true),nav).dataset.page=id;
 $('theme').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';renderTheme();save();});
@@ -1750,7 +1989,7 @@ $('erase').onclick=()=>{$('confirmbox').hidden=false;$('keep').focus();};
 $('keep').onclick=()=>{$('confirmbox').hidden=true;$('erase').focus();};
 $('confirm').onclick=()=>{
   if(presenting)return;
-  verwerfePdf(false);sichtStart=null;
+  verwerfePdf(false);sichtStart=null;zeichenZurueck=[];zeichenStrich=null;zeichenArt='text';bildMeldung('');
   for(const detail of $('abi-schueler').querySelectorAll('details'))detail.open=false;
   const theme=state.theme;state=blank();state.theme=theme;restore();save();window.scrollTo(0,0);
 };
